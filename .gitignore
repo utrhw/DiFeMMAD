@@ -1,0 +1,14 @@
+# raw data, runs, weights, caches
+data/
+weights/
+logs/
+results/
+__pycache__/
+*.pyc
+*.pth
+*.pth.tar
+*.pt
+*.out
+nohup.out
+.pytest_cache/
+.venv/

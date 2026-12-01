@@ -1,0 +1,10 @@
+torch==2.7.0
+torchvision==0.22.0
+numpy
+scipy
+scikit-learn
+scikit-image
+Pillow
+PyYAML
+matplotlib
+pytest
