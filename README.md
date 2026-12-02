@@ -73,7 +73,7 @@ python -m difemmad evaluate --ckpt logs/mvtec3d_4shot/<run>/train-last.pth.tar \
     --protocol standard --test-root $DIFEMMAD_DATA_ROOT/mvtec3d
 
 # swap a component via --set (typed config, python literals accepted)
-python -m difemmad train --set meta.model=dinov2 --set meta.crop_size=392
+python -m difemmad train --set meta.model=dinov2 meta.crop_size=392
 
 # ablation sweeps (built-in specs: n_layer, pred_depth, pred_emb_dim, dropout,
 # synth_prob, cutpaste_diff_prob/per-axis; --dry-run lists the run matrix)
