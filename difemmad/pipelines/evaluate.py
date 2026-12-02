@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from difemmad.config import Config, load_config
+from difemmad.config import load_run_config
 
 
 def evaluate(overrides: dict, ckpt: Path, protocol: str = "standard",
              run_dir=None) -> Path:
-    cfg = load_config(None, overrides)
-    out = run_dir or cfg.logging.run_dir
+    cfg, out = load_run_config(ckpt, overrides, run_dir)
     from difemmad.metrics import protocol as protocols
     fn = {"standard": protocols.evaluate_standard,
           "native": protocols.evaluate_native,

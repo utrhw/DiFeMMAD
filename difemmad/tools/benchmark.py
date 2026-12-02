@@ -10,7 +10,7 @@ from typing import Dict
 import numpy as np
 import torch
 
-from difemmad.config import load_config
+from difemmad.config import load_run_config
 from difemmad.datasets.base import TestDataset
 from difemmad.metrics.protocol import _load_system, _class_list, _test_plugin_for_class, _test_root
 from difemmad.scoring import prediction as P
@@ -21,10 +21,10 @@ def run_benchmark(ckpt: Path, overrides: Dict, run_dir: Path | None = None,
                   max_classes: int = 3) -> Path:
     """Benchmark token scoring + prediction on the first few test classes."""
     device = torch.device(overrides.get("device", "cuda:0"))
-    cfg = load_config(None, overrides)
+    cfg, out_dir = load_run_config(ckpt, overrides, run_dir)
     system = _load_system(ckpt, cfg, device)
 
-    out_dir = Path(run_dir or cfg.logging.run_dir)
+    out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_logger = CSVLogger(
         out_dir / "benchmark.csv",

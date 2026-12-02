@@ -18,7 +18,7 @@ import torch
 import torch.nn.functional as F
 from matplotlib import pyplot as plt
 
-from difemmad.config import load_config
+from difemmad.config import load_run_config
 from difemmad.datasets.transforms import build_base_transform
 from difemmad.metrics.protocol import _load_system
 
@@ -30,24 +30,17 @@ def _collect_images(folder: Path):
 
 
 def demo(image_dir: Path, ckpt: Path, out_dir: Optional[Path] = None,
-         device: str = "cuda:0", resize: int = 224, max_images: int = 5) -> None:
+         device: str = "cuda:0", resize: Optional[int] = None,
+         max_images: int = 5) -> None:
     image_dir = Path(image_dir)
     out_dir = out_dir or (ckpt.parent / "demo")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Access the params.yaml saved next to the checkpoint for an exact model match.
-    params = ckpt.parent / "params.yaml"
-    overrides: dict = {}
-    if params.is_file():
-        import yaml
-        saved = yaml.safe_load(open(params))
-        KEEP = {"model", "modality_mode", "crop_size", "n_layer", "feat_normed",
-                "pred_depth", "pred_emb_dim", "if_pred_pe", "dropout"}
-        meta = {k: v for k, v in (saved.get("meta") or {}).items() if k in KEEP}
-        if meta:
-            overrides["meta"] = meta
-    overrides.setdefault("device", device)
-    cfg = load_config(None, overrides)
+    # Reuse the full params.yaml saved next to the checkpoint for an exact
+    # system match; resize defaults to the trained crop_size.
+    cfg, _ = load_run_config(ckpt, {"device": device})
+    if resize is None:
+        resize = cfg.meta.crop_size
     system = _load_system(ckpt, cfg, torch.device(device if torch.cuda.is_available() else "cpu"))
 
     transform = __import__("torchvision").transforms.Compose(build_base_transform(resize))

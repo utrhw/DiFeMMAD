@@ -68,7 +68,10 @@ python -m difemmad train --data-name mvtec3d_4shot \
     --data-path $DIFEMMAD_DATA_ROOT/few_shot \
     --test-root $DIFEMMAD_DATA_ROOT/mvtec3d --device cuda:0
 
-# evaluate a checkpoint (standard | native | detailed)
+# evaluate a checkpoint (standard | native | detailed). The run's saved
+# params.yaml (next to the ckpt, or under --run-dir) is used as the base
+# config, so the system is rebuilt with the exact training-time shapes; CLI
+# flags and --set still override it.
 python -m difemmad evaluate --ckpt logs/mvtec3d_4shot/<run>/train-last.pth.tar \
     --protocol standard --test-root $DIFEMMAD_DATA_ROOT/mvtec3d
 

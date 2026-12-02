@@ -74,7 +74,16 @@ def _load_system(ckpt: Path, cfg: Config, device: torch.device):
         torch.cuda.set_device(device)
     system = System(SystemSpec.from_config(cfg)).to_device(str(device)).eval()
     state = torch.load(ckpt, map_location="cpu")
-    system.predictor.load_state_dict(state["predictor"])
+    predictor_state = state["predictor"]
+    ref = predictor_state.get("predictor_embed.weight")
+    built = system.predictor.predictor_embed.weight
+    if ref is not None and tuple(ref.shape) != tuple(built.shape):
+        raise RuntimeError(
+            f"predictor shape mismatch: checkpoint embed dim {tuple(ref.shape)[0]} "
+            f"vs config-built {tuple(built.shape)[0]} (ckpt={ckpt}). The config "
+            "does not match the run that produced this checkpoint; check that "
+            "the run's params.yaml was applied.")
+    system.predictor.load_state_dict(predictor_state)
     system.eval()
     return system
 

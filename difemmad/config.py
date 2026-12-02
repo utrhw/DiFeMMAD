@@ -214,6 +214,28 @@ def load_config(experiment: Optional[Path], overrides: Dict[str, Any]) -> Config
     return cfg
 
 
+def load_run_config(ckpt, overrides: Dict[str, Any],
+                    run_dir: Optional[Path] = None) -> Tuple[Config, Path]:
+    """Config for evaluating a checkpoint: reuse the run's saved params.yaml.
+
+    The run dir is `run_dir` when given, else the checkpoint's parent directory
+    (checkpoints live inside their run dir). If that dir holds a params.yaml it
+    is used as the base experiment config; CLI flags / --set overrides still win
+    on top. The second return value is the resolved run dir (output files of
+    evaluate / benchmark go there).
+    """
+    run_dir = Path(run_dir) if run_dir is not None else Path(ckpt).parent
+    params = (run_dir / "params.yaml").resolve()
+    if params.is_file():
+        cfg = load_config(params, overrides)
+    else:
+        print(f"[difemmad] no params.yaml under {run_dir}; building the system "
+              "from defaults + CLI flags only (predictor shapes may mismatch "
+              "the checkpoint)")
+        cfg = load_config(None, overrides)
+    return cfg, run_dir
+
+
 def save_params(cfg: Config, out_path: str | Path) -> None:
     with open(out_path, "w") as f:
         yaml.safe_dump(dataclasses.asdict(cfg), f, default_flow_style=False, sort_keys=False)
