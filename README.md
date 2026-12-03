@@ -122,3 +122,16 @@ clean/synth coin. Values published were obtained with `num_workers=8`.
 ## Acknowledgements
 This repo utilizes [DINOv2](https://github.com/facebookresearch/dinov2) and [DINO](https://github.com/facebookresearch/dino). Thanks to [FoundAD](https://github.com/ymxlzgy/FoundAD) ([arXiv](http://arxiv.org/abs/2510.01934)) for the inspiration.
 
+## Citation
+```bibtex
+@misc{aberle2026revisitingfewshotmultimodalanomaly,
+      title={Revisiting Few-Shot Multimodal Anomaly Detection without Heuristic Pre- and Post-Processing}, 
+      author={Moritz Aberle and Steven Landgraf and Markus Ulrich},
+      year={2026},
+      eprint={2612.02050},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.02050}, 
+}
+
+
